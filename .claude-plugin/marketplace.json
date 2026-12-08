@@ -1,0 +1,14 @@
+{
+  "name": "helm-mods",
+  "owner": {
+    "name": "ControllerArmy"
+  },
+  "description": "ControllerArmy's Claude Code mods: themes and tweaks, starting with the HelmOS Grid look.",
+  "plugins": [
+    {
+      "name": "helmos-grid",
+      "source": "./helmos-grid",
+      "description": "HelmOS Grid: black glass, cyan glow, thin line borders and monospace type, over a slow perspective grid."
+    }
+  ]
+}
