@@ -5,23 +5,25 @@ import type { CalEvent, Feed } from '../types'
 import {
   NO_CALENDAR,
   barLine,
-  calendarIds,
+  calendarsOf,
   clip,
   clockTime,
   firstText,
   glance,
+  isSkipped,
   mergeEvents,
   readReply,
   replyTimeZone,
+  skipListOf,
   toEvents,
   when,
 } from './calendar.js'
 import type { Seg } from './calendar.js'
 
 // Calendar bar: your next Google Calendar event, in the strip directly above
-// the prompt. It reads every calendar on your Google account through the
-// Google Calendar connector the session already has, every five minutes, and
-// redraws the countdown on a tick.
+// the prompt. It reads every calendar on your Google account (but the ones the
+// `skipCalendars` setting names) through the Google Calendar connector the
+// session already has, every five minutes, and redraws the countdown on a tick.
 
 const REFRESH_MS = 5 * 60_000
 const TICK_MS = 30_000
@@ -42,6 +44,8 @@ type Candidate = { name: string; isListed: boolean }
 // variables start over on a reload, which only means one more look.
 let server: string | null = null
 let inFlight: Promise<void> | null = null
+// The `skipCalendars` setting, lower-cased; set as the module registers.
+let skip: string[] = []
 
 function reasonOf(error: unknown): string {
   const text = error instanceof Error ? error.message : String(error)
@@ -88,7 +92,8 @@ async function otherCalendars(
 
   try {
     const listed = await $.mcp.call(name, 'list_calendars', {})
-    ids = listed.isError ? [] : calendarIds(readReply(listed)).filter(id => id !== primaryId)
+    const calendars = listed.isError ? [] : calendarsOf(readReply(listed))
+    ids = calendars.filter(one => one.id !== primaryId && !isSkipped(one, skip)).map(one => one.id)
   } catch (error) {
     $.ui.log(`calendar-bar: couldn't list your calendars: ${reasonOf(error)}`)
   }
@@ -125,7 +130,8 @@ async function fetchFeed($: EngineInterface): Promise<void> {
       const summary = (reply as { summary?: unknown } | null)?.summary
       const primaryId = typeof summary === 'string' ? summary : null
       const others = await otherCalendars($, candidate.name, replyTimeZone(reply), primaryId)
-      const events = mergeEvents([toEvents(reply), ...others])
+      const primary = primaryId !== null && isSkipped({ id: primaryId, name: primaryId }, skip) ? [] : toEvents(reply)
+      const events = mergeEvents([primary, ...others])
       const fetchedAt = await $.clock.now()
       server = candidate.name
       await update($, feed, () => ({ events, fetchedAt, problem: null }))
@@ -182,7 +188,9 @@ function toneProps(seg: Seg): TextProps {
   return look
 }
 
-export const register: Register = on => {
+export const register: Register = (on, options) => {
+  skip = skipListOf(options.skipCalendars)
+
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'next-event',

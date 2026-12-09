@@ -1,9 +1,17 @@
 {
   "name": "calendar-bar",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A status bar that shows your next Google Calendar event, with a live countdown.",
   "author": {
     "name": "ControllerArmy"
   },
-  "types": "./types/index.d.ts"
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "skipCalendars": {
+      "type": "string",
+      "title": "Calendars to skip",
+      "description": "Calendars the bar leaves out, by the name Google Calendar shows or by calendar id, separated by commas. For example: Family, School",
+      "default": ""
+    }
+  }
 }

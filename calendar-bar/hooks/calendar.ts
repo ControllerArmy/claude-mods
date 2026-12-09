@@ -209,20 +209,50 @@ export function replyTimeZone(reply: unknown): string | null {
   return typeof zone === 'string' && zone !== '' ? zone : null
 }
 
+/** One calendar on the account: its id, and the name Google Calendar shows for it. */
+export type CalendarRef = { id: string; name: string }
+
 /**
- * The calendar ids of a `list_calendars` reply worth reading: every one but
+ * The calendars of a `list_calendars` reply worth reading: every one but
  * Google's own read-only ones (holidays and the like, all-day events alone).
  */
-export function calendarIds(reply: unknown): string[] {
+export function calendarsOf(reply: unknown): CalendarRef[] {
   const list = (reply as { calendars?: unknown } | null)?.calendars
 
   if (!Array.isArray(list)) {
     return []
   }
 
-  return (list as { id?: unknown }[])
-    .map(one => one?.id)
-    .filter((id): id is string => typeof id === 'string' && id !== '' && !id.endsWith('@group.v.calendar.google.com'))
+  const calendars: CalendarRef[] = []
+
+  for (const one of list as { id?: unknown; summary?: unknown }[]) {
+    const id = one?.id
+
+    if (typeof id !== 'string' || id === '' || id.endsWith('@group.v.calendar.google.com')) {
+      continue
+    }
+
+    calendars.push({ id, name: typeof one.summary === 'string' ? one.summary : id })
+  }
+
+  return calendars
+}
+
+/** The `skipCalendars` setting as a list: names or ids, split on commas, any case. */
+export function skipListOf(setting: unknown): string[] {
+  if (typeof setting !== 'string') {
+    return []
+  }
+
+  return setting
+    .split(',')
+    .map(one => one.trim().toLowerCase())
+    .filter(one => one !== '')
+}
+
+/** Whether the setting names this calendar, by its id or its name. */
+export function isSkipped(calendar: CalendarRef, skip: readonly string[]): boolean {
+  return skip.includes(calendar.id.toLowerCase()) || skip.includes(calendar.name.toLowerCase())
 }
 
 /** Events from several calendars as one list, earliest first; the same event on two calendars once. */

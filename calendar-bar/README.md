@@ -21,6 +21,22 @@ It needs the **Google Calendar connector** turned on for your Claude account. It
 
 It checks your calendar every 5 minutes and updates the countdown every 30 seconds.
 
+## Skip calendars
+
+To leave calendars out, set **Calendars to skip** (`skipCalendars`): their names as Google Calendar shows them, or their calendar ids, separated by commas. Case doesn't matter. In a terminal session it's a row in `/config`; you can also set it in `~/.claude/settings.json`:
+
+```json
+{
+  "pluginConfigs": {
+    "calendar-bar@helm-mods": {
+      "options": { "skipCalendars": "Family, someone@example.com" }
+    }
+  }
+}
+```
+
+The change applies the next time the plugin loads (`/reload-plugins`, or a new session).
+
 ## Turn it off
 
 Disable the plugin, or collapse the band with its `[-]`.
