@@ -1,0 +1,9 @@
+{
+  "name": "calendar-bar",
+  "version": "0.1.0",
+  "description": "A status bar that shows your next Google Calendar event, with a live countdown.",
+  "author": {
+    "name": "ControllerArmy"
+  },
+  "types": "./types/index.d.ts"
+}

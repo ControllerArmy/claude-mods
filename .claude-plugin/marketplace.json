@@ -9,6 +9,11 @@
       "name": "helmos-grid",
       "source": "./helmos-grid",
       "description": "HelmOS Grid: black glass, cyan glow, thin line borders and monospace type, over a slow perspective grid."
+    },
+    {
+      "name": "calendar-bar",
+      "source": "./calendar-bar",
+      "description": "A status bar that shows your next Google Calendar event, with a live countdown."
     }
   ]
 }
